@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Formulario</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f0f4f9;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .admin-container {
+            width: 100%;
+            max-width: 800px;
+        }
+        h1 {
+            color: #202124;
+            margin-bottom: 24px;
+        }
+        .card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            border: 1px solid #dadce0;
+        }
+        .card-header {
+            border-top: 8px solid #34a853; /* Verde para admin */
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #202124;
+            margin-top: 16px;
+        }
+        input[type="text"], input[type="datetime-local"], textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: 'Roboto', sans-serif;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #34a853;
+        }
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .btn-primary {
+            background-color: #34a853;
+            color: white;
+            width: 100%;
+            font-size: 16px;
+            padding: 14px;
+            margin-top: 16px;
+        }
+        .btn-secondary {
+            background-color: #f1f3f4;
+            color: #202124;
+            border: 1px solid #dadce0;
+        }
+        .btn-danger {
+            background-color: #ea4335;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .question-item {
+            border-left: 4px solid #dadce0;
+            padding-left: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px dashed #dadce0;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .options-container {
+            margin-top: 10px;
+            padding-left: 10px;
+            border-left: 2px solid #eee;
+        }
+        .option-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        #status {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .status-success {
+            background-color: #e6f4ea;
+            color: #1e8e3e;
+        }
+        .status-error {
+            background-color: #fce8e6;
+            color: #d93025;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container" id="loginScreen">
+        <div class="card card-header">
+            <h1>Acceso Restringido</h1>
+            <p>Ingresa la contraseña para acceder al panel de administración.</p>
+            <input type="password" id="adminPassword" placeholder="Contraseña" style="width: 100%; padding: 10px; border: 1px solid #dadce0; border-radius: 4px; box-sizing: border-box; font-family: 'Roboto', sans-serif;">
+            <button id="loginBtn" class="btn btn-primary">Entrar al Panel</button>
+            <div id="loginError" style="color: #ea4335; margin-top: 10px; display: none;">Contraseña incorrecta</div>
+        </div>
+    </div>
+
+    <div class="admin-container" id="mainContent" style="display: none;">
+        <div class="card card-header">
+            <h1>Configuración del Formulario</h1>
+            <p>Edita los detalles y las preguntas de tu formulario público. Los cambios se guardarán automáticamente en Firebase.</p>
+        </div>
+
+        <div id="status"></div>
+
+        <div class="card">
+            <h3>1. Información General</h3>
+            <label>Título del Formulario:</label>
+            <input type="text" id="formTitle" placeholder="Ej. Inscripción para el ayuno zonal">
+            
+            <label>Descripción / Instrucciones (Soporta HTML básico como &lt;br&gt; o &lt;strong&gt;):</label>
+            <textarea id="formDesc" rows="4" placeholder="Ej. Dirección: Iglesia...\nHora: 9:00 AM"></textarea>
+            
+            <label>Fecha y Hora de Cierre (Límite para respuestas):</label>
+            <input type="datetime-local" id="formDeadline">
+            <small style="color: #5f6368; display: block; margin-top: 4px;">Después de esta fecha, el formulario público dejará de aceptar respuestas.</small>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3>2. Preguntas del Formulario</h3>
+                <button id="addQuestionBtn" class="btn btn-secondary">+ Añadir Pregunta</button>
+            </div>
+            
+            <div id="questionsList">
+                <!-- Las preguntas se renderizarán aquí -->
+            </div>
+        </div>
+
+        <button id="saveBtn" class="btn btn-primary">Guardar Configuración en Firebase</button>
+    </div>
+
+    <!-- Script principal -->
+    <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
