@@ -55,16 +55,13 @@ function renderForm() {
     const descriptionHtml = (formConfig.description || '').replace(/\n/g, '<br>');
 
     // Cabecera del formulario
-    /*let html = `
+    let html = `
         <form id="dynamicForm">
             <div class="card card-header active-card">
                 <h1>${formConfig.title || 'Formulario'}</h1>
                 <p>${descriptionHtml}</p>
-                <div class="footer-text">
-                    Este formulario recoge automáticamente los correos de todos los encuestados. <a href="#" style="color: #4285f4; text-decoration: none;">Cambiar configuración</a>
-                </div>
             </div>
-    `;*/
+    `;
 
     // Campos (Preguntas)
     if (formConfig.fields && Array.isArray(formConfig.fields)) {
