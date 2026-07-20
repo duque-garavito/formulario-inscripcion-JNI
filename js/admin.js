@@ -16,6 +16,15 @@ const addQuestionBtn = document.getElementById('addQuestionBtn');
 const saveBtn = document.getElementById('saveBtn');
 const statusDiv = document.getElementById('status');
 
+// Elementos de Tabs y Resultados
+const tabConfigBtn = document.getElementById('tabConfigBtn');
+const tabResultsBtn = document.getElementById('tabResultsBtn');
+const configSection = document.getElementById('configSection');
+const resultsSection = document.getElementById('resultsSection');
+const resultsTableHead = document.getElementById('resultsTableHead');
+const resultsTableBody = document.getElementById('resultsTableBody');
+const respuestasCount = document.getElementById('respuestasCount');
+
 // CONTRASEÑA DE ACCESO
 const SECRET_PASSWORD = "jni";
 
@@ -243,6 +252,73 @@ saveBtn.addEventListener('click', async () => {
         saveBtn.textContent = 'Guardar Configuración en Firebase';
     }
 });
+
+// Lógica de Pestañas (Tabs)
+tabConfigBtn.addEventListener('click', () => {
+    configSection.style.display = 'block';
+    resultsSection.style.display = 'none';
+    tabConfigBtn.className = 'btn btn-primary';
+    tabResultsBtn.className = 'btn btn-secondary';
+});
+
+tabResultsBtn.addEventListener('click', () => {
+    configSection.style.display = 'none';
+    resultsSection.style.display = 'block';
+    tabConfigBtn.className = 'btn btn-secondary';
+    tabResultsBtn.className = 'btn btn-primary';
+    loadResults(); // Refrescar al hacer clic
+});
+
+// Cargar Resultados desde Firebase
+async function loadResults() {
+    try {
+        const snapshot = await get(child(ref(db), 'submissions'));
+        if (snapshot.exists()) {
+            const data = snapshot.val();
+            // Convertir objeto de Firebase a Array
+            const entries = Object.values(data);
+            
+            // Actualizar contador en la pestaña
+            respuestasCount.textContent = entries.length;
+            
+            // Encontrar todas las columnas (preguntas) de todas las respuestas
+            const allKeys = new Set();
+            entries.forEach(entry => {
+                Object.keys(entry).forEach(k => {
+                    if (k !== 'timestamp') allKeys.add(k);
+                });
+            });
+            const columns = Array.from(allKeys);
+            
+            // Dibujar Cabeceras de la Tabla
+            let headHtml = '<th>Fecha/Hora</th>';
+            columns.forEach(col => {
+                headHtml += `<th>${col}</th>`;
+            });
+            resultsTableHead.innerHTML = headHtml;
+            
+            // Dibujar Filas de la Tabla
+            let bodyHtml = '';
+            // Ordenar de más reciente a más antiguo
+            entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).forEach(entry => {
+                const dateStr = new Date(entry.timestamp).toLocaleString();
+                bodyHtml += `<tr><td>${dateStr}</td>`;
+                columns.forEach(col => {
+                    bodyHtml += `<td>${entry[col] || '-'}</td>`;
+                });
+                bodyHtml += '</tr>';
+            });
+            resultsTableBody.innerHTML = bodyHtml;
+        } else {
+            respuestasCount.textContent = '0';
+            resultsTableHead.innerHTML = '<th>Aún no hay respuestas</th>';
+            resultsTableBody.innerHTML = '';
+        }
+    } catch (error) {
+        console.error("Error al cargar resultados:", error);
+        resultsTableHead.innerHTML = '<th>Error al cargar las respuestas. Revisa las reglas de Firebase.</th>';
+    }
+}
 
 // Iniciar (ahora se llama después de iniciar sesión con éxito)
 // loadConfig();

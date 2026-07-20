@@ -123,6 +123,21 @@
             background-color: #fce8e6;
             color: #d93025;
         }
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #dadce0;
+            font-size: 14px;
+            color: #202124;
+        }
+        th {
+            font-weight: 500;
+            background-color: #f8f9fa;
+        }
     </style>
 </head>
 <body>
@@ -137,10 +152,17 @@
     </div>
 
     <div class="admin-container" id="mainContent" style="display: none;">
-        <div class="card card-header">
-            <h1>Configuración del Formulario</h1>
-            <p>Edita los detalles y las preguntas de tu formulario público. Los cambios se guardarán automáticamente en Firebase.</p>
+        <!-- Pestañas -->
+        <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+            <button id="tabConfigBtn" class="btn btn-primary" style="margin-top: 0; width: auto;">Configuración</button>
+            <button id="tabResultsBtn" class="btn btn-secondary" style="margin-top: 0; width: auto;">Respuestas (<span id="respuestasCount">0</span>)</button>
         </div>
+
+        <div id="configSection">
+            <div class="card card-header">
+                <h1>Configuración del Formulario</h1>
+                <p>Edita los detalles y las preguntas de tu formulario público. Los cambios se guardarán automáticamente en Firebase.</p>
+            </div>
 
         <div id="status"></div>
 
@@ -169,6 +191,27 @@
         </div>
 
         <button id="saveBtn" class="btn btn-primary">Guardar Configuración en Firebase</button>
+        </div> <!-- Cierre de configSection -->
+
+        <!-- Sección de Resultados -->
+        <div id="resultsSection" style="display: none;">
+            <div class="card card-header">
+                <h1>Respuestas Recibidas</h1>
+                <p>Aquí puedes ver todos los datos enviados por los usuarios.</p>
+            </div>
+            <div class="card" style="overflow-x: auto;">
+                <table id="resultsTable">
+                    <thead>
+                        <tr id="resultsTableHead">
+                            <th>Cargando...</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 
     <!-- Script principal -->
